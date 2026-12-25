@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>......</title>
+<meta name="claude:search" content="Một thiệp Giáng sinh tiếng Việt với lời chúc Dear Santa hiện dần từng chữ. Nền xanh dương đậm, tuyết rơi, chữ viết tay màu trắng hồng. Chạm để xem lại.">
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;--bg:#0a1a4a;--bg2:#050d2b;--ink:#fbe9f6;--glow:#d989c4;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;background:var(--bg2)}
+body{background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font-family:'Patrick Hand',Itim,cursive;display:flex;overflow:auto;cursor:pointer}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{margin:auto;padding:24px 4px;text-align:center;font-size:min(6vw,3.4vh,30px);line-height:1.45;text-shadow:1px 2px 0 rgba(0,0,0,.45),0 0 8px var(--glow);position:relative}
+p{margin:0;white-space:nowrap;min-height:1.45em}
+p:first-child{font-size:1.15em;margin-bottom:1em}
+span{opacity:0}
+span.on{opacity:1}
+</style>
+</head>
+<body>
+<canvas></canvas>
+<main></main>
+<script>
+const lines=['25/12/2026','"Dear Santa','Mong rằng bạn nhỏ','đang đọc những dòng chữ này','sẽ có một ngày giáng sinh an lành','Chúc bạn luôn có một sức khoẻ tốt,','một tinh thần tốt, một trái tim bản lĩnh','đầy yêu thương, gặp nhiều may mắn nhé,','mạnh mẽ vượt qua','những khó khăn','mà bạn đang gặp phải.','Năm nay vất vả rồi,','hy vọng sang năm sau','chúng ta sẽ gặp nhiều','may mắn hơn nha.','Merry Christmas."'];
+const main=document.querySelector('main');
+for(const t of lines){
+  const p=document.createElement('p');
+  for(const c of t.normalize('NFC')){const s=document.createElement('span');s.textContent=c;p.append(s)}
+  main.append(p);
+}
+const chars=[...main.querySelectorAll('span')];
+let timer;
+function type(){
+  clearTimeout(timer);
+  chars.forEach(s=>s.className='');
+  let i=0;
+  (function next(){
+    const s=chars[i++];
+    if(!s)return;
+    s.className='on';
+    timer=setTimeout(next,s===s.parentNode.lastChild?350:65);
+  })();
+}
+document.fonts.ready.then(type);
+document.body.onclick=type;
+
+const cv=document.querySelector('canvas'),g=cv.getContext('2d');
+let W,H,flakes=[];
+function size(){
+  const d=devicePixelRatio||1;
+  W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
+  flakes=Array.from({length:Math.min(220,W*H/4000|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.6,p:Math.random()*6.3}));
+}
+size();addEventListener('resize',size);
+(function snow(){
+  g.clearRect(0,0,W,H);
+  for(const f of flakes){
+    f.y+=.3+f.r*.35;f.p+=.015;f.x+=Math.sin(f.p)*.4;
+    if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
+    g.fillStyle=`rgba(255,255,255,${.35+f.r/5})`;
+    g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();
+  }
+  requestAnimationFrame(snow);
+})();
+</script>
+</body>
+</html>
