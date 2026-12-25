@@ -1,68 +1,286 @@
+
+MERRYCHRISTMAS
+ · HTML
 <!DOCTYPE html>
 <html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Merry Christmas</title>
-<meta name="claude:search" content="Một thiệp Giáng sinh tiếng Việt với lời chúc Dear Santa hiện dần từng chữ. Nền xanh dương đậm, tuyết rơi, chữ viết tay màu trắng hồng. Chạm để xem lại.">
+<title>......</title>
+<meta name="claude:search" content="Một thiệp Giáng sinh tiếng Việt chủ đề Đêm Thánh: hang đá Bethlehem, Chúa Hài Đồng, ngôi sao sáng và tuyết rơi. Lời chúc Dear Santa hiện dần từng chữ. Chạm để xem lại.">
 <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;box-sizing:border-box;--bg:#0a1a4a;--bg2:#050d2b;--ink:#fbe9f6;--glow:#d989c4;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html,body{margin:0;height:100%;background:var(--bg2)}
-body{background:linear-gradient(var(--bg),var(--bg2));color:var(--ink);font-family:'Patrick Hand',Itim,cursive;display:flex;overflow:auto;cursor:pointer}
+/* ===== Nền và bố cục ===== */
+:root{color-scheme:dark;box-sizing:border-box;--bg:#0b1b4d;--bg2:#030819;--ink:#fbf1da;--gold:#ffd98a;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg2)}
+body{background:linear-gradient(#030a24,var(--bg) 58%,#1b2a5c 82%,var(--bg2));color:var(--ink);font-family:'Patrick Hand',Itim,'Segoe Print','Bradley Hand',cursive;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
-main{margin:auto;padding:24px 4px;text-align:center;font-size:min(6vw,3.4vh,30px);line-height:1.45;text-shadow:1px 2px 0 rgba(0,0,0,.45),0 0 8px var(--glow);position:relative}
-p{margin:0;white-space:nowrap;min-height:1.45em}
-p:first-child{font-size:1.15em;margin-bottom:1em}
-span{opacity:0}
+#fx{z-index:3}
+.card{position:relative;z-index:1;height:100%;display:grid;grid-template-rows:minmax(0,1fr) min(46%,78vw)}
+main{position:relative;z-index:2;min-height:0;min-width:0;overflow:auto;display:flex;flex-direction:column;align-items:center;padding:10px 8px 4px;text-align:center;line-height:1.36;font-size:18px;text-shadow:0 1px 2px #000,0 0 10px rgba(3,8,30,.9)}
+main::before,main::after{content:"";margin:auto}
+p{margin:0;white-space:nowrap;min-height:1.36em;flex:none}
+p:first-child{font-size:1.15em;margin-bottom:.45em;color:var(--gold)}
+p.xmas{font-size:1.6em;margin-top:.25em;color:var(--gold);text-shadow:0 1px 2px #000,0 0 10px #e9a93c,0 0 24px rgba(255,190,80,.7)}
+span{opacity:0;transition:opacity .25s}
 span.on{opacity:1}
+svg{display:block;width:100%;height:100%;min-height:0;overflow:visible}
+@media (orientation:landscape){
+  .card{grid-template-rows:minmax(0,1fr);grid-template-columns:42% 58%}
+  svg{align-self:end}
+}
+/* ===== Chuyển động trong hang đá ===== */
+.breathe{animation:breathe 4.5s ease-in-out infinite}
+.halo{animation:breathe 4.5s ease-in-out -1s infinite}
+.flame{animation:flicker 1.7s steps(9) infinite}
+.rays{transform-origin:200px 232px;animation:sway 14s ease-in-out infinite alternate}
+.star-rays{transform-origin:200px 26px;animation:twinkle 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.62}50%{opacity:1}}
+@keyframes flicker{0%,100%{opacity:.8}20%{opacity:1}45%{opacity:.65}70%{opacity:.95}}
+@keyframes sway{from{transform:rotate(-7deg);opacity:.5}to{transform:rotate(7deg);opacity:1}}
+@keyframes twinkle{0%,100%{transform:scale(.88) rotate(-3deg);opacity:.75}50%{transform:scale(1.12) rotate(3deg);opacity:1}}
+@media (prefers-reduced-motion:reduce){svg *{animation:none!important}span{transition:none}}
 </style>
 </head>
 <body>
-<canvas></canvas>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="card">
 <main></main>
+<svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Hang đá Bethlehem: Chúa Giêsu Hài Đồng trong máng cỏ, Đức Mẹ Maria và Thánh Giuse">
+<defs>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff3c4"/><stop offset=".25" stop-color="#ffc963" stop-opacity=".75"/><stop offset="1" stop-color="#ff9d2e" stop-opacity="0"/></radialGradient>
+  <radialGradient id="inside" cx=".5" cy=".78" r=".75"><stop offset="0" stop-color="#c98a3c"/><stop offset=".4" stop-color="#6b3f27"/><stop offset=".75" stop-color="#2a1a1d"/><stop offset="1" stop-color="#0d0a14"/></radialGradient>
+  <linearGradient id="rock" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4a4f6e"/><stop offset="1" stop-color="#171726"/></linearGradient>
+  <linearGradient id="snow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eef4ff"/><stop offset="1" stop-color="#8496c4"/></linearGradient>
+  <linearGradient id="ground" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8d9ecb"/><stop offset=".3" stop-color="#33457a"/><stop offset="1" stop-color="#0a1233"/></linearGradient>
+  <linearGradient id="blue" x1="0" x2="1"><stop offset="0" stop-color="#172a6b"/><stop offset="1" stop-color="#4a70bd"/></linearGradient>
+  <linearGradient id="brown" x1="0" x2="1"><stop offset="0" stop-color="#b07a48"/><stop offset="1" stop-color="#43261c"/></linearGradient>
+  <linearGradient id="beam" gradientUnits="userSpaceOnUse" x1="200" y1="26" x2="200" y2="140"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".4"/><stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/></linearGradient>
+  <g id="sheep">
+    <path d="M-12 8v11M-5 10v10M7 10v10M13 8v11" stroke="#2c2430" stroke-width="3" stroke-linecap="round"/>
+    <path d="M-17 4c-6-7 1-15 8-12 2-7 13-8 16-2 8-4 16 4 11 10 5 7-3 15-11 11-4 5-12 4-15 0-7 3-13-1-9-7z" fill="#e6dfd3"/>
+    <path d="M12-9c6-4 13 0 13 7l-3 8c-3 3-8 2-9-3z" fill="#4b3b3c"/>
+    <path d="M13-7l-7 3 7 3z" fill="#32272c"/><circle cx="19" cy="-2" r="1.2" fill="#fff"/>
+  </g>
+</defs>
+ 
+<!-- Mặt đất phủ tuyết -->
+<path d="M-900 272Q-300 250 20 266Q200 248 380 264Q700 250 1300 272V420H-900Z" fill="url(#ground)"/>
+ 
+<!-- Ngôi sao Bethlehem -->
+<path d="M188 34L130 150H270L212 34Z" fill="url(#beam)" class="breathe"/>
+<circle cx="200" cy="26" r="34" fill="url(#glow)" class="breathe"/>
+<g class="star-rays" fill="#fff2c2">
+  <path d="M200-22L203 22L244 26L203 30L200 82L197 30L156 26L197 22Z"/>
+  <path d="M180 6L202 23L220 6L203 27L220 46L200 30L180 46L197 26Z" opacity=".7"/>
+</g>
+<circle cx="200" cy="26" r="6" fill="#fff"/>
+ 
+<!-- Hang đá: vách ngoài, lòng hang, đá, mái tuyết -->
+<path d="M14 280L28 222L22 200L58 160L66 126L108 103L134 76L176 72L204 56L238 74L272 76L300 110L338 128L346 168L378 200L372 232L390 280Z" fill="url(#rock)"/>
+<path d="M58 272C48 200 76 158 106 140C128 108 166 96 200 98C240 94 280 114 298 144C334 166 352 210 342 272Z" fill="url(#inside)"/>
+<path d="M28 222l30-14-6 34zM66 126l30 8-24 30zM134 76l18 30-44-3zM272 76l-16 30 44 4zM346 168l-30-10 20 40zM372 232l-26-8 10 34z" fill="#676b8c" opacity=".45"/>
+<path d="M58 160L66 126L108 103L134 76L176 72L204 56L238 74L272 76L300 110L338 128L346 168L329 148L317 151L309 132L292 128L284 112L270 97L254 100L236 87L222 92L204 76L184 91L169 86L156 98L139 93L126 111L108 116L99 136L84 134L78 153Z" fill="url(#snow)"/>
+<!-- Xà gỗ -->
+<g stroke="#2d1a14" stroke-width="7" stroke-linecap="round" fill="none"><path d="M82 268L98 160M318 268L302 160M90 165L200 112L310 165"/></g>
+<path d="M90 160L200 107L310 160" stroke="#dfe8fb" stroke-width="3" fill="none" stroke-linecap="round"/>
+ 
+<!-- Hào quang và tia sáng -->
+<path class="rays" fill="#ffd47a" opacity=".13" d="M200 232L96 160L112 140ZM200 232L150 112L175 104ZM200 232L225 104L250 112ZM200 232L288 140L304 160ZM200 232L76 222L78 200ZM200 232L322 200L324 222Z" style="fill-opacity:.14"/>
+<ellipse class="breathe" cx="200" cy="224" rx="108" ry="88" fill="url(#glow)"/>
+ 
+<!-- Đức Mẹ Maria quỳ -->
+<g>
+  <path d="M135 186C117 189 112 210 108 232C102 252 86 262 84 272H172C172 262 166 256 154 252C156 238 154 222 164 217L175 215L173 209L156 207C151 194 146 188 135 186Z" fill="url(#blue)"/>
+  <path d="M135 197C127 216 127 246 118 270H144C146 248 150 220 145 198Z" fill="#a9485a"/>
+  <ellipse cx="143" cy="181" rx="9" ry="11" transform="rotate(18 143 181)" fill="#eac09a"/>
+  <path d="M153 176C147 163 128 165 126 182C124 198 115 208 108 232C124 228 132 212 134 196C134 185 137 174 153 176Z" fill="#dce6f8"/>
+  <path d="M146 182q3 2 6 0" stroke="#5b3428" fill="none"/>
+  <path d="M141 199q6 16 24 13l9-7 3 3-9 9q-23 9-32-9z" fill="#3d5fa8"/>
+  <path d="M172 210l8-9 2 3-7 11z" fill="#eac09a"/>
+  <path d="M155 176q9 9 1 24q7 8 9 14" stroke="#ffd98a" stroke-width="1.5" fill="none" opacity=".8"/>
+</g>
+<!-- Thánh Giuse đứng -->
+<g>
+  <path d="M288 134Q278 130 280 141L287 272" stroke="#c79657" stroke-width="4" fill="none" stroke-linecap="round"/>
+  <path d="M254 163C243 170 240 188 242 204L233 272H285L277 196C276 178 272 166 264 162Z" fill="url(#brown)"/>
+  <path d="M265 166C278 176 280 210 288 260L270 268C268 230 262 196 254 178Z" fill="#6d3a35"/>
+  <ellipse cx="255" cy="153" rx="10" ry="12" transform="rotate(-12 255 153)" fill="#d8a57c"/>
+  <path d="M245 154q1 22 13 22t9-20q-3 8-8 8q-8 1-14-10z" fill="#5a4038"/>
+  <path d="M245 150C245 135 268 133 269 150L272 170Q263 166 264 153Q258 143 245 150Z" fill="#c9a47a"/>
+  <path d="M247 151q3 2 6 0" stroke="#3f271f" fill="none"/>
+  <path d="M258 180Q262 204 284 198L283 187Q270 190 269 178Z" fill="#a06b42"/><circle cx="285" cy="192" r="5" fill="#d8a57c"/>
+  <path d="M245 164q-7 14-3 40l-8 66" stroke="#ffd98a" stroke-width="1.5" fill="none" opacity=".7"/>
+</g>
+ 
+<!-- Máng cỏ và Chúa Hài Đồng -->
+<path d="M175 240L222 274M225 240L178 274" stroke="#5b321d" stroke-width="7" stroke-linecap="round"/>
+<circle class="halo" cx="183" cy="218" r="22" fill="url(#glow)"/>
+<circle cx="183" cy="218" r="13" fill="none" stroke="#ffe7a0" stroke-width="1.5"/>
+<path d="M180 225Q196 209 222 220Q232 228 220 236H184Z" fill="#fff8e8"/>
+<path d="M194 218l10 17M207 215l10 18" stroke="#d9bd8a" stroke-width="1.5"/>
+<circle cx="183" cy="219" r="8.5" fill="#f4c9a2"/>
+<path d="M179 218q2 2 4 0M186 218q2 1.5 3 0M182 223q2 1.500 4 0" stroke="#7a4632" stroke-width=".9" fill="none"/>
+<path d="M164 232L236 232L224 256H176Z" fill="#7b472a"/>
+<path d="M169 242h62M174 250h52" stroke="#4a2818" stroke-width="2"/>
+<path d="M160 234l14-5-4-6 11 7 3-4 5 6 9-3 3 5 10-6 5 5 10-6v6l15-5-6 8 8 1q-40 9-83 2z" fill="#e8b84e"/>
+ 
+<!-- Đèn lồng -->
+<path d="M112 138v17" stroke="#24150f" stroke-width="2"/>
+<circle class="flame" cx="112" cy="166" r="25" fill="url(#glow)"/>
+<path d="M105 158l7-6 7 6-2 17h-10Z" fill="#ffc45a" stroke="#3a2214" stroke-width="2"/>
+ 
+<!-- Rơm, đá, cừu -->
+<path d="M95 272l12-7m-4 10l18-4m20 2l11-7m-3 8l17-2m44 4l14-8m-7 9l19-3m22 0l13-6m-8 8l18-1m-134-3l-10-5" stroke="#d9a94a" stroke-width="1.8" stroke-linecap="round" opacity=".85"/>
+<path d="M14 280q5-20 26-17t24 17zM338 281q7-23 30-19t26 19zM150 284q8-10 20-6t12 8z" fill="#363a58"/>
+<path d="M19 270q9-10 21-6t15 8q-18-6-36-2zM346 268q10-11 23-6t15 12q-20-8-38-6z" fill="url(#snow)"/>
+<use href="#sheep" transform="translate(65 265) scale(1.05)"/>
+<use href="#sheep" transform="translate(340 268) scale(-.95 .95)"/>
+<use href="#sheep" transform="translate(304 276) scale(-.7 .7)"/>
+</svg>
+</div>
+<canvas id="fx" aria-hidden="true"></canvas>
+ 
 <script>
+/* ===== Lời chúc (giữ nguyên nội dung) ===== */
 const lines=['25/12/2026','"Dear Santa','Mong rằng bạn nhỏ','đang đọc những dòng chữ này','sẽ có một ngày giáng sinh an lành','Chúc bạn luôn có một sức khoẻ tốt,','một tinh thần tốt, một trái tim bản lĩnh','đầy yêu thương, gặp nhiều may mắn nhé,','mạnh mẽ vượt qua','những khó khăn','mà bạn đang gặp phải.','Năm nay vất vả rồi,','hy vọng sang năm sau','chúng ta sẽ gặp nhiều','may mắn hơn nha.','Merry Christmas."'];
 const main=document.querySelector('main');
 for(const t of lines){
   const p=document.createElement('p');
+  if(t.startsWith('Merry'))p.className='xmas';
   for(const c of t.normalize('NFC')){const s=document.createElement('span');s.textContent=c;p.append(s)}
   main.append(p);
 }
 const chars=[...main.querySelectorAll('span')];
 let timer;
 function type(){
-  clearTimeout(timer);
+  clearTimeout(timer);                       // chỉ luôn có một bộ đếm
   chars.forEach(s=>s.className='');
+  main.scrollTop=0;
   let i=0;
   (function next(){
     const s=chars[i++];
     if(!s)return;
     s.className='on';
+    if(main.scrollHeight>main.clientHeight)s.scrollIntoView({block:'nearest'});
     timer=setTimeout(next,s===s.parentNode.lastChild?350:65);
   })();
 }
-document.fonts.ready.then(type);
-document.body.onclick=type;
-
-const cv=document.querySelector('canvas'),g=cv.getContext('2d');
-let W,H,flakes=[];
-function size(){
-  const d=devicePixelRatio||1;
-  W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0);
-  flakes=Array.from({length:Math.min(220,W*H/4000|0)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.6+.6,p:Math.random()*6.3}));
-}
-size();addEventListener('resize',size);
-(function snow(){
-  g.clearRect(0,0,W,H);
-  for(const f of flakes){
-    f.y+=.3+f.r*.35;f.p+=.015;f.x+=Math.sin(f.p)*.4;
-    if(f.y>H+4){f.y=-4;f.x=Math.random()*W}
-    g.fillStyle=`rgba(255,255,255,${.35+f.r/5})`;
-    g.beginPath();g.arc(f.x,f.y,f.r,0,7);g.fill();
+/* Tự chọn cỡ chữ lớn nhất vừa khung */
+function fit(){
+  let lo=11,hi=30;
+  for(let k=0;k<8;k++){
+    const m=(lo+hi)/2;main.style.fontSize=m+'px';
+    if(main.scrollHeight>main.clientHeight||main.scrollWidth>main.clientWidth)hi=m;else lo=m;
   }
-  requestAnimationFrame(snow);
-})();
+  main.style.fontSize=lo+'px';
+}
+ 
+/* ===== Canvas: bầu trời (phía sau) và hiệu ứng tiền cảnh ===== */
+const sky=document.getElementById('sky'),fx=document.getElementById('fx');
+const b=sky.getContext('2d'),f=fx.getContext('2d');
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const rnd=(a,z)=>a+Math.random()*(z-a);
+let W,H,stars,flakes,motes,nebula,bursts=[],rings=[],shoot=null,nextShoot=3,origin={x:0,y:0,s:1},last=0,raf=0;
+ 
+/* Ảnh đốm sáng vẽ sẵn để tiết kiệm hiệu năng */
+function dot(color){
+  const c=document.createElement('canvas');c.width=c.height=32;
+  const g=c.getContext('2d'),r=g.createRadialGradient(16,16,0,16,16,16);
+  r.addColorStop(0,color);r.addColorStop(.35,color);r.addColorStop(1,'transparent');
+  g.fillStyle=r;g.fillRect(0,0,32,32);return c;
+}
+const white=dot('rgba(255,255,255,.9)'),gold=dot('rgba(255,211,120,.95)');
+const draw=(g,img,x,y,r,a)=>{g.globalAlpha=a;g.drawImage(img,x-r,y-r,r*2,r*2)};
+ 
+function makeNebula(){
+  const c=document.createElement('canvas');c.width=600;c.height=300;
+  const g=c.getContext('2d');
+  for(let i=0;i<60;i++){
+    const x=rnd(70,530),y=150+(300-x)*.22+rnd(-35,35),r=rnd(30,70);
+    const n=g.createRadialGradient(x,y,0,x,y,r);
+    n.addColorStop(0,['rgba(130,110,220,.07)','rgba(80,150,230,.07)','rgba(230,190,150,.04)'][i%3]);
+    n.addColorStop(1,'transparent');g.fillStyle=n;g.fillRect(x-r,y-r,r*2,r*2);
+  }
+  for(let i=0;i<350;i++){const x=rnd(40,560);g.fillStyle=`rgba(220,230,255,${rnd(.1,.5)})`;g.fillRect(x,150+(300-x)*.22+rnd(-45,45)*Math.random(),1,1)}
+  return c;
+}
+function resize(){
+  const d=Math.min(devicePixelRatio||1,2);
+  W=innerWidth;H=innerHeight;
+  for(const c of [sky,fx]){c.width=W*d;c.height=H*d;c.getContext('2d').setTransform(d,0,0,d,0,0)}
+  const n=Math.min(240,W*H/4500|0);
+  stars=Array.from({length:n*.7|0},()=>({x:rnd(0,W),y:rnd(0,H*.75),r:rnd(.8,2.4),p:rnd(0,7),v:rnd(.5,2)}));
+  flakes=Array.from({length:n},(_,i)=>({x:rnd(0,W),y:rnd(0,H),r:i<4?rnd(6,10):rnd(1,3.6),p:rnd(0,7)}));
+  motes=Array.from({length:32},()=>({t:Math.random(),x:rnd(-60,60),v:rnd(.07,.16),r:rnd(1.5,3.5)}));
+  nebula=makeNebula();
+  fit();
+  const m=document.querySelector('svg').getScreenCTM();
+  if(m)origin={x:m.a*200+m.e,y:m.d*225+m.f,s:m.a};
+  if(calm.matches)frame(0);
+}
+function frame(now){
+  const still=calm.matches,dt=still?0:Math.min((now-last)/1000||0,.05),t=still?0:now/1000;
+  last=now;
+  b.clearRect(0,0,W,H);f.clearRect(0,0,W,H);
+  b.globalAlpha=.9;
+  const nw=Math.max(W*1.3,700);
+  b.drawImage(nebula,(W-nw)/2+Math.sin(t*.03)*W*.08,-30+Math.cos(t*.04)*14,nw,Math.max(H*.6,300));
+  for(const s of stars)draw(b,white,s.x,s.y,s.r*1.5,.35+.55*Math.abs(Math.sin(s.p+t*s.v)));
+  /* sao băng */
+  if(!still&&(nextShoot-=dt)<0){shoot={x:rnd(W*.3,W),y:rnd(0,H*.25),l:0};nextShoot=rnd(6,12)}
+  if(shoot){
+    shoot.l+=dt;const x=shoot.x-shoot.l*420,y=shoot.y+shoot.l*170;
+    const g=b.createLinearGradient(x,y,x+90,y-36);g.addColorStop(0,'#fff');g.addColorStop(1,'transparent');
+    b.globalAlpha=Math.max(0,Math.sin(Math.PI*shoot.l/1.1));b.strokeStyle=g;b.lineWidth=1.8;
+    b.beginPath();b.moveTo(x,y);b.lineTo(x+90,y-36);b.stroke();
+    if(shoot.l>1.1)shoot=null;
+  }
+  /* tuyết: hạt nhỏ, mờ, rơi chậm; vài bông lớn bay ngang */
+  flakes.forEach((s,i)=>{
+    const big=i<4;
+    s.y+=(14+s.r*11)*dt;s.x+=(Math.sin(s.p+t)*12+(big?55:4))*dt;
+    if(s.y>H+12){s.y=-12;s.x=rnd(0,W)}
+    if(s.x>W+12)s.x=-12;
+    draw(i%3?f:b,white,s.x,s.y,s.r*1.4,big?.28:.3+s.r*.14);
+  });
+  /* hạt vàng bay lên từ máng cỏ */
+  f.globalCompositeOperation='lighter';
+  for(const m of motes){
+    m.t=(m.t+m.v*dt)%1;
+    draw(f,gold,origin.x+(m.x+Math.sin(t+m.x)*8)*origin.s,origin.y-m.t*150*origin.s,m.r*origin.s,Math.sin(m.t*Math.PI)*.85);
+  }
+  /* lấp lánh ngẫu nhiên */
+  if(!still)for(let i=0;i<3;i++){const p=(t*.45+i/3)%1,k=Math.floor(t*.45+i/3)*7+i*31;draw(f,gold,(k*97.3)%W,(k*57.9)%H,3+Math.sin(p*Math.PI)*4,Math.sin(p*Math.PI)*.8)}
+  /* đợt sáng khi chạm */
+  bursts=bursts.filter(p=>(p.life-=dt)>0);
+  for(const p of bursts){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=60*dt;draw(f,gold,p.x,p.y,p.r*(.5+p.life),Math.min(1,p.life))}
+  rings=rings.filter(r=>(r.a+=dt)<.9);
+  for(const r of rings){
+    f.globalAlpha=1-r.a/.9;f.strokeStyle='#ffe3a0';f.lineWidth=1.5;f.beginPath();
+    for(let i=0;i<8;i++){const c=Math.cos(i*Math.PI/4),s=Math.sin(i*Math.PI/4),d=10+r.a*80;f.moveTo(r.x+c*d,r.y+s*d);f.lineTo(r.x+c*(d+12),r.y+s*(d+12))}
+    f.stroke();
+  }
+  f.globalCompositeOperation='source-over';f.globalAlpha=b.globalAlpha=1;
+  if(!still)raf=requestAnimationFrame(frame);
+}
+function start(){cancelAnimationFrame(raf);last=performance.now();raf=requestAnimationFrame(frame)}   // chỉ một vòng lặp
+ 
+/* ===== Tương tác ===== */
+addEventListener('click',e=>{
+  type();
+  if(calm.matches)return;
+  for(let i=0;i<26;i++){const a=rnd(0,7),v=rnd(30,150);bursts.push({x:e.clientX,y:e.clientY,vx:Math.cos(a)*v,vy:Math.sin(a)*v-30,r:rnd(2,4),life:rnd(.6,1.3)})}
+  bursts=bursts.slice(-200);
+  rings=[...rings.slice(-4),{x:e.clientX,y:e.clientY,a:0}];
+});
+let wait;
+addEventListener('resize',()=>{clearTimeout(wait);wait=setTimeout(resize,120)});
+calm.addEventListener?.('change',start);
+resize();start();
+(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{fit();type()});
 </script>
 </body>
 </html>
+ 
